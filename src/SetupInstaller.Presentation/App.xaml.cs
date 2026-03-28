@@ -44,6 +44,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<IPingService, PingServiceAdapter>();
         services.AddSingleton<INetworkService, NetworkServiceAdapter>();
         services.AddSingleton<IProprietaryFileEditor, ProprietaryFileEditorAdapter>();
+        services.AddSingleton<IZipArchiveService, ZipArchiveService>();
         services.AddSingleton<ISettingsRepository>(_ => new JsonSettingsRepository("settings.json"));
 
         // Domain services

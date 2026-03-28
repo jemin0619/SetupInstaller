@@ -26,6 +26,8 @@ public class AppSettings
 
     // Backup path
     public string BackupPath { get; set; } = string.Empty;
+    public List<BackupItemSetting> BackupItems { get; set; } = new();
+    public bool BackupOverwriteIfExists { get; set; } = true;
 
     // INI config key for combo box determination (Check step 7)
     public string ComboBoxIniSection { get; set; } = string.Empty;
