@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:SetupInstaller.Presentation.ViewModels"
         xmlns:conv="clr-namespace:SetupInstaller.Presentation.Converters"
+        xmlns:ctrl="clr-namespace:SetupInstaller.Presentation.Controls"
         mc:Ignorable="d"
         Title="Setup Installer" Height="640" Width="900"
         ResizeMode="CanResize">
@@ -38,20 +39,21 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <ItemsControl Grid.Row="0" ItemsSource="{Binding CheckSteps}" Margin="0,0,0,8">
+                <ItemsControl Grid.Row="0" ItemsSource="{Binding CheckSteps}" Margin="0,0,0,8"
+                              HorizontalAlignment="Stretch">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Rows="1"/>
+                            <ctrl:SnakeStepsPanel ItemSize="52" ItemGap="20" RowGap="20"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="80" Height="52" Margin="2"
+                            <Border Width="52" Height="52"
                                     Background="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
-                                    CornerRadius="4" ToolTip="{Binding Message}">
+                                    CornerRadius="8" ToolTip="{Binding Message}">
                                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           FontSize="9" TextTrimming="CharacterEllipsis" Padding="2"/>
+                                           FontSize="8" TextTrimming="CharacterEllipsis" Padding="2"/>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -110,20 +112,21 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <ItemsControl Grid.Row="0" ItemsSource="{Binding SetupSteps}" Margin="0,0,0,8">
+                <ItemsControl Grid.Row="0" ItemsSource="{Binding SetupSteps}" Margin="0,0,0,8"
+                              HorizontalAlignment="Stretch">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Rows="1"/>
+                            <ctrl:SnakeStepsPanel ItemSize="52" ItemGap="20" RowGap="20"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="140" Height="52" Margin="2"
+                            <Border Width="52" Height="52"
                                     Background="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
-                                    CornerRadius="4" ToolTip="{Binding Message}">
+                                    CornerRadius="8" ToolTip="{Binding Message}">
                                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           FontSize="9" TextTrimming="CharacterEllipsis" Padding="2"/>
+                                           FontSize="8" TextTrimming="CharacterEllipsis" Padding="2"/>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
