@@ -11,6 +11,9 @@ public class FileMoveStep : ISetupStep
 
     public string StepName => "File Move";
 
+    public string GetDescription(AppSettings settings)
+        => $"Moves the source file to the destination.\n\nSource:\n{settings.SourceFilePath}\n\nDestination:\n{settings.DestinationFilePath}";
+
     public FileMoveStep(IFileSystemService fileSystem, ILogger<FileMoveStep> logger)
     {
         _fileSystem = fileSystem;

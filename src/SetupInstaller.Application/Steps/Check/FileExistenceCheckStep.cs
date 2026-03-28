@@ -11,6 +11,9 @@ public class FileExistenceCheckStep : ICheckStep
 
     public string StepName => "File Existence Check";
 
+    public string GetDescription(AppSettings settings)
+        => $"Checks whether the required file exists at:\n{settings.FileExistCheckPath}";
+
     public FileExistenceCheckStep(IFileSystemService fileSystem, ILogger<FileExistenceCheckStep> logger)
     {
         _fileSystem = fileSystem;

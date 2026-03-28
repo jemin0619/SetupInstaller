@@ -15,6 +15,9 @@ public class CsvNameReadStep : ICheckStep
 
     public string StepName => "CSV Name Read";
 
+    public string GetDescription(AppSettings settings)
+        => $"Reads the CSV file at:\n{settings.FileCsvPath}\n\nFinds the record where Column A = \"10000\" and returns the corresponding name from Column B.";
+
     public CsvNameReadStep(ICsvReader csvReader, ILogger<CsvNameReadStep> logger)
     {
         _csvReader = csvReader;

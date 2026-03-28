@@ -11,6 +11,9 @@ public class XmlModificationStep : ISetupStep
 
     public string StepName => "XML Modification";
 
+    public string GetDescription(AppSettings settings)
+        => $"Modifies the XML configuration file at:\n{settings.XmlFilePath}\n\nSets element at XPath '{XPath}' to '{NewValue}'.";
+
     // These are the XPath + value pairs this step applies.
     // In a real scenario you might store them in settings; here they are hard-coded
     // for the current installer type and can be overridden via subclassing / decoration.

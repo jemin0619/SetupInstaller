@@ -14,6 +14,9 @@ public class AdditionalRequirementsStep : ISetupStep
 
     public string StepName => "Additional Requirements";
 
+    public string GetDescription(AppSettings settings)
+        => $"Detects and applies additional configuration requirements.\n\nReads from:\n{settings.ProprietaryFilePath}\n\nWrites requirements to:\n{settings.TargetFilePath}";
+
     public AdditionalRequirementsStep(
         IProprietaryFileEditor proprietaryEditor,
         IFileSystemService fileSystem,

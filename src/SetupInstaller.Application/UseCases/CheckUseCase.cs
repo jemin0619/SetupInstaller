@@ -15,6 +15,8 @@ public class CheckUseCase
         _logger = logger;
     }
 
+    public IReadOnlyList<ICheckStep> Steps => _steps;
+
     public async IAsyncEnumerable<(int StepIndex, StepResult Result)> ExecuteAsync(
         AppSettings settings,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)

@@ -11,6 +11,9 @@ public class PingCheckStep : ICheckStep
 
     public string StepName => "Ping Controller";
 
+    public string GetDescription(AppSettings settings)
+        => $"Sends a ping to the controller at '{settings.ControllerName}' to verify network connectivity.";
+
     public PingCheckStep(IPingService pingService, ILogger<PingCheckStep> logger)
     {
         _pingService = pingService;
