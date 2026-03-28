@@ -25,6 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SetupInstaller.Domain\SetupInstaller.Domain.csproj" />
     <ProjectReference Include="..\..\src\SetupInstaller.Application\SetupInstaller.Application.csproj" />
+    <ProjectReference Include="..\..\src\SetupInstaller.Infrastructure\SetupInstaller.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,25 +1,61 @@
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using SetupInstaller.Domain.Entities;
 using SetupInstaller.Domain.Ports;
 
 namespace SetupInstaller.Infrastructure.Adapters;
 
 /// <summary>
-/// Stub network service that returns simulated network sessions.
-/// In production, replace with actual controller API calls.
+/// Enumerates local network adapters (as shown in ncpa.cpl) and returns
+/// their name, MAC address, and primary IPv4 unicast address.
 /// </summary>
+/// <remarks>
+/// The <paramref name="host"/> parameter is retained for interface compatibility
+/// and future remote-host enumeration support, but the current implementation
+/// reads the local machine's adapters only.
+/// </remarks>
 public class NetworkServiceAdapter : INetworkService
 {
     public Task<IEnumerable<NetworkSession>> GetNetworkSessionsAsync(string host, CancellationToken cancellationToken = default)
     {
-        // Stub: Return simulated sessions.
-        // In a real implementation, this would connect to the controller via SSH/API/WMI
-        // and enumerate network interface configuration.
-        var sessions = new List<NetworkSession>
-        {
-            new() { SessionName = "Session1", IPv4Address = "192.168.1.100", MacAddress = "00:11:22:33:44:55" },
-            new() { SessionName = "Session2", IPv4Address = "10.0.0.1", MacAddress = "AA:BB:CC:DD:EE:FF" }
-        };
+        cancellationToken.ThrowIfCancellationRequested();
 
-        return Task.FromResult<IEnumerable<NetworkSession>>(sessions);
+        var result = new List<NetworkSession>();
+
+        foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (nic.OperationalStatus != OperationalStatus.Up)
+                continue;
+
+            if (nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
+                continue;
+
+            var props = nic.GetIPProperties();
+
+            var ipv4 = props.UnicastAddresses
+                .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
+                .Select(a => a.Address.ToString())
+                .FirstOrDefault() ?? string.Empty;
+
+            var mac = FormatMacAddress(nic.GetPhysicalAddress());
+
+            result.Add(new NetworkSession
+            {
+                SessionName = nic.Name,
+                IPv4Address = ipv4,
+                MacAddress = mac
+            });
+        }
+
+        return Task.FromResult<IEnumerable<NetworkSession>>(result);
+    }
+
+    private static string FormatMacAddress(PhysicalAddress physicalAddress)
+    {
+        var bytes = physicalAddress.GetAddressBytes();
+        if (bytes.Length == 0) return string.Empty;
+        return string.Join(":", bytes.Select(b => b.ToString("X2")));
     }
 }

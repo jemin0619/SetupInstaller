@@ -1,34 +1,61 @@
-using System.IO.Compression;
+using SetupInstaller.Domain.Entities;
+using SetupInstaller.Domain.Ports;
 
-namespace SetupInstaller.Application.Steps.Backup
+namespace SetupInstaller.Application.Steps.Backup;
+
+public sealed class BackupFilesStep : IBackupStep
 {
-    public class BackupFilesStep
+    private readonly IZipArchiveService _zip;
+
+    public BackupFilesStep(IZipArchiveService zip)
     {
-        private readonly string[] _sourceDirectories;
-        private readonly string _backupDestination;
-        private readonly string _archiveFileName;
+        _zip = zip;
+    }
 
-        public BackupFilesStep(string[] sourceDirectories, string backupDestination, string archiveFileName)
-        {
-            _sourceDirectories = sourceDirectories;
-            _backupDestination = backupDestination;
-            _archiveFileName = archiveFileName;
-        }
+    public string StepName => "Backup";
 
-        public void ExecuteBackup()
+    public async Task<StepResult> ExecuteAsync(AppSettings settings, CancellationToken cancellationToken = default)
+    {
+        try
         {
-            using (var archive = ZipFile.Open(Path.Combine(_backupDestination, _archiveFileName), ZipArchiveMode.Create))
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (string.IsNullOrWhiteSpace(settings.BackupPath))
+                return StepResult.Failure("BackupPath is empty. Please configure BackupPath in Settings.");
+
+            if (settings.BackupItems is null || settings.BackupItems.Count == 0)
+                return StepResult.Warning("BackupItems is empty. Nothing to back up.");
+
+            Directory.CreateDirectory(settings.BackupPath);
+
+            foreach (var item in settings.BackupItems)
             {
-                foreach (var directory in _sourceDirectories)
-                {
-                    DirectoryInfo di = new DirectoryInfo(directory);
-                    foreach (var file in di.GetFiles("*.*", SearchOption.AllDirectories))
-                    {
-                        string entryName = Path.Combine(di.Name, file.FullName.Substring(di.FullName.Length + 1));
-                        archive.CreateEntryFromFile(file.FullName, entryName);
-                    }
-                }
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (string.IsNullOrWhiteSpace(item.SourceDirectory) || !Directory.Exists(item.SourceDirectory))
+                    return StepResult.Failure($"SourceDirectory not found: '{item.SourceDirectory}'");
+
+                if (string.IsNullOrWhiteSpace(item.ArchiveFileName))
+                    return StepResult.Failure("ArchiveFileName is empty.");
+
+                var zipPath = Path.Combine(settings.BackupPath, item.ArchiveFileName);
+
+                await _zip.CreateZipFromDirectoryAsync(
+                    item.SourceDirectory,
+                    zipPath,
+                    overwrite: settings.BackupOverwriteIfExists,
+                    cancellationToken);
             }
+
+            return StepResult.Success($"Backup completed. Destination: {settings.BackupPath}", data: settings.BackupItems.Count);
+        }
+        catch (OperationCanceledException)
+        {
+            return StepResult.Warning("Backup canceled by user.");
+        }
+        catch (Exception ex)
+        {
+            return StepResult.Failure("Backup failed.", ex);
         }
     }
 }
