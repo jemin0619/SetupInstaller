@@ -111,7 +111,7 @@ public class SnakeStepsPanel : Panel
         return (visualCol * (ItemSize + ItemGap), row * (ItemSize + RowGap));
     }
 
-    // ── Panel overrides ───────────────────────────────────────────────────────
+    // ── Panel overrides ─────────────────────────────────────────────────────
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -191,55 +191,13 @@ public class SnakeStepsPanel : Panel
             }
             else
             {
-                // Row transition — cx == nx (same column); draw a rounded elbow.
-                // The elbow sits entirely in the RowGap between the two rows.
-                bool rightSide = (rowI % 2 == 0); // even row ends on the right
-                double elbowX = cx; // shared column center-x
-
+                // Row transition — draw a straight vertical connector between the
+                // bottom edge of the upper item and the top edge of the lower item.
                 double topEdge = rowI * rowStep + size;      // bottom of upper item
-                double botEdge = rowNext * rowStep;           // top of lower item
-                // r = half the row-gap → forms a semicircle that bridges the gap;
-                // it protrudes r pixels outside the bounding box (left or right).
-                double r = Math.Max(1.0, rowGap / 2.0);
+                double botEdge = rowNext * rowStep;          // top of lower item
 
-                if (rightSide)
-                {
-                    // Arc bulges to the right: start at (elbowX, topEdge) → right → (elbowX, botEdge)
-                    var geo = new StreamGeometry();
-                    using (var ctx = geo.Open())
-                    {
-                        ctx.BeginFigure(new Point(elbowX, topEdge), false, false);
-                        ctx.ArcTo(
-                            new Point(elbowX, botEdge),
-                            new Size(r, r),
-                            rotationAngle: 0,
-                            isLargeArc: false,
-                            sweepDirection: SweepDirection.Clockwise,
-                            isStroked: true,
-                            isSmoothJoin: true);
-                    }
-                    geo.Freeze();
-                    dc.DrawGeometry(null, pen, geo);
-                }
-                else
-                {
-                    // Arc bulges to the left: start at (elbowX, topEdge) → left → (elbowX, botEdge)
-                    var geo = new StreamGeometry();
-                    using (var ctx = geo.Open())
-                    {
-                        ctx.BeginFigure(new Point(elbowX, topEdge), false, false);
-                        ctx.ArcTo(
-                            new Point(elbowX, botEdge),
-                            new Size(r, r),
-                            rotationAngle: 0,
-                            isLargeArc: false,
-                            sweepDirection: SweepDirection.Counterclockwise,
-                            isStroked: true,
-                            isSmoothJoin: true);
-                    }
-                    geo.Freeze();
-                    dc.DrawGeometry(null, pen, geo);
-                }
+                // Draw straight vertical line (no rounded arc)
+                dc.DrawLine(pen, new Point(cx, topEdge), new Point(cx, botEdge));
             }
         }
     }
