@@ -59,7 +59,7 @@ public class AdditionalRequirementsStep : ISetupStep
     private static Dictionary<string, string> ParseSimpleKeyValue(string content)
     {
         var result = new Dictionary<string, string>();
-        foreach (var line in content.Split('\n'))
+        foreach (var line in content.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
         {
             var parts = line.Split('=', 2);
             if (parts.Length == 2)
