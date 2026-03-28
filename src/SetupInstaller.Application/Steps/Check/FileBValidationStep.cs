@@ -13,6 +13,9 @@ public class FileBValidationStep : ICheckStep
 
     public string StepName => "File B Validation";
 
+    public string GetDescription(AppSettings settings)
+        => $"Validates the content of File B at:\n{settings.FileBPath}";
+
     public FileBValidationStep(IFileSystemService fileSystem, FileValidationService validationService, ILogger<FileBValidationStep> logger)
     {
         _fileSystem = fileSystem;

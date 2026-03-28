@@ -15,6 +15,9 @@ public class NetworkSessionReadStep : ICheckStep
 
     public string StepName => "Network Session Read";
 
+    public string GetDescription(AppSettings settings)
+        => $"Connects to the controller at '{settings.ControllerName}' and retrieves all available network sessions (IPv4 addresses).";
+
     public NetworkSessionReadStep(INetworkService networkService, ILogger<NetworkSessionReadStep> logger)
     {
         _networkService = networkService;

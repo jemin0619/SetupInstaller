@@ -14,6 +14,9 @@ public class StepStatusViewModel : ViewModelBase
 {
     private StepStatus _status = StepStatus.Default;
     private string _message = string.Empty;
+    private string _name = string.Empty;
+
+    public string Name { get => _name; set => SetField(ref _name, value); }
 
     public StepStatus Status
     {
@@ -28,6 +31,8 @@ public class StepStatusViewModel : ViewModelBase
     public string Message { get => _message; set => SetField(ref _message, value); }
 
     public Brush StatusBrush => StepStatusToBrushConverter.Convert(_status);
+
+    public ICommand? OpenDetailCommand { get; set; }
 }
 
 public class NetworkSessionViewModel : ViewModelBase
@@ -66,10 +71,28 @@ public class MainViewModel : ViewModelBase
 
         _settings = _settingsRepository.Load();
 
+        var checkSteps = _checkUseCase.Steps;
         CheckSteps = new ObservableCollection<StepStatusViewModel>(
-            Enumerable.Range(0, 8).Select(_ => new StepStatusViewModel()));
+            Enumerable.Range(0, checkSteps.Count).Select(i =>
+            {
+                var vm = new StepStatusViewModel { Name = checkSteps[i].StepName };
+                vm.OpenDetailCommand = new RelayCommand(
+                    () => OpenCheckStepDetail(i, checkSteps[i], vm),
+                    () => !_isBusy);
+                return vm;
+            }));
+
+        var setupSteps = _setupUseCase.Steps;
         SetupSteps = new ObservableCollection<StepStatusViewModel>(
-            Enumerable.Range(0, 4).Select(_ => new StepStatusViewModel()));
+            Enumerable.Range(0, setupSteps.Count).Select(i =>
+            {
+                var vm = new StepStatusViewModel { Name = setupSteps[i].StepName };
+                vm.OpenDetailCommand = new RelayCommand(
+                    () => OpenSetupStepDetail(i, setupSteps[i], vm),
+                    () => !_isBusy);
+                return vm;
+            }));
+
         ComboBoxItems = new ObservableCollection<string>();
         NetworkSessions = new ObservableCollection<NetworkSessionViewModel>();
 
@@ -161,30 +184,7 @@ public class MainViewModel : ViewModelBase
                 }
 
                 // Handle step-specific side effects
-                switch (index)
-                {
-                    case 5: // CSV name step (index 5 = step 6)
-                        if (result.Status == StepStatus.Success && result.Data is string name)
-                            NameText = name;
-                        break;
-
-                    case 6: // ComboBox resolution step (index 6 = step 7)
-                        if (result.Data is string comboItem)
-                        {
-                            if (!ComboBoxItems.Contains(comboItem))
-                                ComboBoxItems.Add(comboItem);
-                            SelectedComboItem = comboItem;
-                        }
-                        break;
-
-                    case 7: // Network session step (index 7 = step 8)
-                        if (result.Data is List<NetworkSession> sessions)
-                        {
-                            foreach (var s in sessions)
-                                NetworkSessions.Add(new NetworkSessionViewModel { SessionName = s.SessionName, IPv4Address = s.IPv4Address });
-                        }
-                        break;
-                }
+                ApplyCheckStepSideEffects(index, result);
             }
         }
         finally { IsBusy = false; }
@@ -220,6 +220,82 @@ public class MainViewModel : ViewModelBase
             _settings = vm.GetSettings();
             _settingsRepository.Save(_settings);
             LoadComboBoxItems();
+        }
+    }
+
+    private void OpenCheckStepDetail(int stepIndex, Domain.Ports.ICheckStep step, StepStatusViewModel stepVm)
+    {
+        var settings = _settings;
+        var detailVm = new StepDetailViewModel(
+            step.StepName,
+            step.GetDescription(settings),
+            stepVm.Status,
+            stepVm.Message,
+            async () =>
+            {
+                var result = await step.ExecuteAsync(settings);
+                stepVm.Status = result.Status;
+                stepVm.Message = result.Message;
+                ApplyCheckStepSideEffects(stepIndex, result);
+                return result;
+            });
+
+        var window = new Views.StepDetailWindow(detailVm)
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
+        window.ShowDialog();
+    }
+
+    private void OpenSetupStepDetail(int stepIndex, Domain.Ports.ISetupStep step, StepStatusViewModel stepVm)
+    {
+        var settings = _settings;
+        var detailVm = new StepDetailViewModel(
+            step.StepName,
+            step.GetDescription(settings),
+            stepVm.Status,
+            stepVm.Message,
+            async () =>
+            {
+                var result = await step.ExecuteAsync(settings);
+                stepVm.Status = result.Status;
+                stepVm.Message = result.Message;
+                return result;
+            });
+
+        var window = new Views.StepDetailWindow(detailVm)
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
+        window.ShowDialog();
+    }
+
+    private void ApplyCheckStepSideEffects(int stepIndex, StepResult result)
+    {
+        switch (stepIndex)
+        {
+            case 5: // CSV name step
+                if (result.Status == StepStatus.Success && result.Data is string name)
+                    NameText = name;
+                break;
+
+            case 6: // ComboBox resolution step
+                if (result.Data is string comboItem)
+                {
+                    if (!ComboBoxItems.Contains(comboItem))
+                        ComboBoxItems.Add(comboItem);
+                    SelectedComboItem = comboItem;
+                }
+                break;
+
+            case 7: // Network session step
+                if (result.Data is List<NetworkSession> sessions)
+                {
+                    NetworkSessions.Clear();
+                    foreach (var s in sessions)
+                        NetworkSessions.Add(new NetworkSessionViewModel { SessionName = s.SessionName, IPv4Address = s.IPv4Address });
+                }
+                break;
         }
     }
 }

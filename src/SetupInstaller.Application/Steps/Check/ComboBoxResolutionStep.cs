@@ -18,6 +18,9 @@ public class ComboBoxResolutionStep : ICheckStep
 
     public string StepName => "ComboBox Resolution";
 
+    public string GetDescription(AppSettings settings)
+        => $"Reads the INI key [{settings.ComboBoxIniSection}] → {settings.ComboBoxIniKey} from file D at:\n{settings.FileDPath}\n\nMaps the value to the matching ComboBox item based on configured mappings.";
+
     public ComboBoxResolutionStep(IIniParser iniParser, ComboBoxResolutionService resolutionService, ILogger<ComboBoxResolutionStep> logger)
     {
         _iniParser = iniParser;

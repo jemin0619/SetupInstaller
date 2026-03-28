@@ -13,6 +13,15 @@ public class IniFileValidationStep : ICheckStep
 
     public string StepName => "INI File Validation";
 
+    public string GetDescription(AppSettings settings)
+    {
+        var rulesInfo = settings.IniValidationRules.Count > 0
+            ? $"\n\nValidation rules ({settings.IniValidationRules.Count}):\n" +
+              string.Join("\n", settings.IniValidationRules.Select(r => $"  [{r.Section}] {r.Key} {r.Condition} '{r.Value}'"))
+            : "\n\nNo validation rules configured.";
+        return $"Validates INI file keys and values at:\n{settings.FileC_IniPath}{rulesInfo}";
+    }
+
     public IniFileValidationStep(IIniParser iniParser, IniValidationService validationService, ILogger<IniFileValidationStep> logger)
     {
         _iniParser = iniParser;

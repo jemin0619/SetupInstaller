@@ -11,6 +11,9 @@ public class ProprietaryFileModificationStep : ISetupStep
 
     public string StepName => "Proprietary File Modification";
 
+    public string GetDescription(AppSettings settings)
+        => $"Reads and updates the proprietary configuration file at:\n{settings.ProprietaryFilePath}\n\nSets Status = \"Configured\" and updates LastModified timestamp.";
+
     public ProprietaryFileModificationStep(IProprietaryFileEditor editor, ILogger<ProprietaryFileModificationStep> logger)
     {
         _editor = editor;

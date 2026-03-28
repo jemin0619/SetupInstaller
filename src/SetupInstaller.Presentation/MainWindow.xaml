@@ -12,6 +12,35 @@
 
     <Window.Resources>
         <conv:StepStatusToColorConverter x:Key="StatusToColorConverter"/>
+
+        <!-- Style for step boxes: removes default Button chrome while preserving hover/press feedback -->
+        <Style x:Key="StepBoxButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.80"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.60"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="1.0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="12">
@@ -48,13 +77,17 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="52" Height="52"
-                                    Background="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
-                                    CornerRadius="8" ToolTip="{Binding Message}">
-                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           FontSize="8" TextTrimming="CharacterEllipsis" Padding="2"/>
-                            </Border>
+                            <Button Style="{StaticResource StepBoxButtonStyle}"
+                                    Command="{Binding OpenDetailCommand}"
+                                    ToolTip="{Binding Message}">
+                                <Border Width="52" Height="52"
+                                        Background="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
+                                        CornerRadius="8">
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               FontSize="8" TextTrimming="CharacterEllipsis" Padding="2"/>
+                                </Border>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -121,13 +154,17 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="52" Height="52"
-                                    Background="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
-                                    CornerRadius="8" ToolTip="{Binding Message}">
-                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           FontSize="8" TextTrimming="CharacterEllipsis" Padding="2"/>
-                            </Border>
+                            <Button Style="{StaticResource StepBoxButtonStyle}"
+                                    Command="{Binding OpenDetailCommand}"
+                                    ToolTip="{Binding Message}">
+                                <Border Width="52" Height="52"
+                                        Background="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
+                                        CornerRadius="8">
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               FontSize="8" TextTrimming="CharacterEllipsis" Padding="2"/>
+                                </Border>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
