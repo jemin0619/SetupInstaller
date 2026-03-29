@@ -121,14 +121,24 @@
                 <!-- INI Validation Rules -->
                 <GroupBox Header="INI Validation Rules (Check Step 5)" Margin="0,0,0,8">
                     <StackPanel Margin="8">
-                        <DataGrid ItemsSource="{Binding IniValidationRules}" AutoGenerateColumns="False"
+                        <DataGrid x:Name="IniRulesList" ItemsSource="{Binding IniValidationRules}" AutoGenerateColumns="False"
                                   CanUserAddRows="False" Height="130" Margin="0,0,0,4">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Section" Binding="{Binding Section}" Width="100"/>
                                 <DataGridTextColumn Header="Key" Binding="{Binding Key}" Width="100"/>
                                 <DataGridComboBoxColumn Header="Condition" Width="110"
-                                    SelectedItemBinding="{Binding Condition}"
-                                    ItemsSource="{Binding Conditions}"/>
+                                    SelectedItemBinding="{Binding Condition, Mode=TwoWay}">
+                                    <DataGridComboBoxColumn.ElementStyle>
+                                        <Style TargetType="ComboBox">
+                                            <Setter Property="ItemsSource" Value="{Binding Conditions}"/>
+                                        </Style>
+                                    </DataGridComboBoxColumn.ElementStyle>
+                                    <DataGridComboBoxColumn.EditingElementStyle>
+                                        <Style TargetType="ComboBox">
+                                            <Setter Property="ItemsSource" Value="{Binding Conditions}"/>
+                                        </Style>
+                                    </DataGridComboBoxColumn.EditingElementStyle>
+                                </DataGridComboBoxColumn>
                                 <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
