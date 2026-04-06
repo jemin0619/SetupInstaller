@@ -28,7 +28,8 @@ public class CsvNameReadStepTests
         var result = await step.ExecuteAsync(settings);
 
         result.Status.Should().Be(StepStatus.Success);
-        result.Data.Should().Be("ExpectedName");
+        result.Data.Should().BeOfType<CsvNameResult>()
+            .Which.Name.Should().Be("ExpectedName");
     }
 
     [Fact]

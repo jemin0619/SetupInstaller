@@ -183,8 +183,8 @@ public class MainViewModel : ViewModelBase
                     CheckSteps[index].Message = result.Message;
                 }
 
-                // Handle step-specific side effects
-                ApplyCheckStepSideEffects(index, result);
+                // Handle step-specific side effects based on result data type
+                ApplyCheckStepSideEffects(result);
             }
         }
         finally { IsBusy = false; }
@@ -236,7 +236,7 @@ public class MainViewModel : ViewModelBase
                 var result = await step.ExecuteAsync(settings);
                 stepVm.Status = result.Status;
                 stepVm.Message = result.Message;
-                ApplyCheckStepSideEffects(stepIndex, result);
+                ApplyCheckStepSideEffects(result);
                 return result;
             });
 
@@ -270,31 +270,25 @@ public class MainViewModel : ViewModelBase
         window.ShowDialog();
     }
 
-    private void ApplyCheckStepSideEffects(int stepIndex, StepResult result)
+    private void ApplyCheckStepSideEffects(StepResult result)
     {
-        switch (stepIndex)
+        switch (result.Data)
         {
-            case 5: // CSV name step
-                if (result.Status == StepStatus.Success && result.Data is string name)
-                    NameText = name;
+            case CsvNameResult csvName:
+                if (result.Status == StepStatus.Success)
+                    NameText = csvName.Name;
                 break;
 
-            case 6: // ComboBox resolution step
-                if (result.Data is string comboItem)
-                {
-                    if (!ComboBoxItems.Contains(comboItem))
-                        ComboBoxItems.Add(comboItem);
-                    SelectedComboItem = comboItem;
-                }
+            case ComboBoxResolutionResult comboResult:
+                if (!ComboBoxItems.Contains(comboResult.ComboItem))
+                    ComboBoxItems.Add(comboResult.ComboItem);
+                SelectedComboItem = comboResult.ComboItem;
                 break;
 
-            case 7: // Network session step
-                if (result.Data is List<NetworkSession> sessions)
-                {
-                    NetworkSessions.Clear();
-                    foreach (var s in sessions)
-                        NetworkSessions.Add(new NetworkSessionViewModel { SessionName = s.SessionName, IPv4Address = s.IPv4Address });
-                }
+            case List<NetworkSession> sessions:
+                NetworkSessions.Clear();
+                foreach (var s in sessions)
+                    NetworkSessions.Add(new NetworkSessionViewModel { SessionName = s.SessionName, IPv4Address = s.IPv4Address });
                 break;
         }
     }

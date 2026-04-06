@@ -36,7 +36,9 @@ public class CsvNameReadStep : ICheckStep
             if (target == null)
                 return Task.FromResult(StepResult.Warning("No record with ColumnA=10000 found in CSV."));
 
-            return Task.FromResult(StepResult.Success($"Name retrieved: '{target.ColumnB}'.", data: target.ColumnB));
+            return Task.FromResult(StepResult.Success(
+                $"Name retrieved: '{target.ColumnB}'.",
+                data: new CsvNameResult(target.ColumnB)));
         }
         catch (Exception ex)
         {

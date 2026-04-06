@@ -42,7 +42,9 @@ public class ComboBoxResolutionStep : ICheckStep
             if (comboItem == null)
                 return Task.FromResult(StepResult.Warning($"No mapping found for config value '{configValue}'."));
 
-            return Task.FromResult(StepResult.Success($"ComboBox item resolved: '{comboItem}'.", data: comboItem));
+            return Task.FromResult(StepResult.Success(
+                $"ComboBox item resolved: '{comboItem}'.",
+                data: new ComboBoxResolutionResult(comboItem)));
         }
         catch (Exception ex)
         {
