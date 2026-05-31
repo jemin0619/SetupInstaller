@@ -219,6 +219,7 @@ public class EfSettingsRepository : ISettingsRepository
             return (IniRuleCondition)numeric;
         }
 
+        // 알 수 없는 값은 기존 동작과 동일하게 ShouldBe로 처리한다.
         return IniRuleCondition.ShouldBe;
     }
 }
