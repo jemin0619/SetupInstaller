@@ -208,6 +208,8 @@ public class EfSettingsRepository : ISettingsRepository
 
     private static IniRuleCondition ParseCondition(string rawCondition)
     {
+        // DB 전환 과정에서 Condition이 enum 이름("ShouldBe") 또는
+        // 과거 숫자 값("0", "1")으로 저장되어 있을 수 있어 둘 다 허용한다.
         if (Enum.TryParse<IniRuleCondition>(rawCondition, ignoreCase: true, out var parsed))
             return parsed;
 
