@@ -24,7 +24,7 @@ public class JsonSpecRepository : ISpecRepository
             var json = File.ReadAllText(_filePath);
             return JsonSerializer.Deserialize<SpecData>(json, _options) ?? new SpecData();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             return new SpecData();
         }

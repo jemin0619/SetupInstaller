@@ -37,6 +37,7 @@ public class SpecItemViewModel : ViewModelBase
 
 public class SpecInputViewModel : ViewModelBase
 {
+    private const string DefaultNewItemName = "새 항목";
     private readonly ISpecRepository _specRepository;
     private SpecItemViewModel? _selectedItem;
 
@@ -60,7 +61,11 @@ public class SpecInputViewModel : ViewModelBase
     public SpecItemViewModel? SelectedItem
     {
         get => _selectedItem;
-        set => SetField(ref _selectedItem, value);
+        set
+        {
+            if (SetField(ref _selectedItem, value))
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        }
     }
 
     public ICommand LoadCommand { get; }
@@ -88,21 +93,21 @@ public class SpecInputViewModel : ViewModelBase
 
     private void AddRootItem()
     {
-        RootItems.Add(new SpecItemViewModel { Name = "새 항목" });
+        RootItems.Add(new SpecItemViewModel { Name = DefaultNewItemName });
     }
 
     private void AddChildItem()
     {
         if (SelectedItem == null) return;
-        SelectedItem.Children.Add(new SpecItemViewModel { Name = "새 항목" });
+        SelectedItem.Children.Add(new SpecItemViewModel { Name = DefaultNewItemName });
     }
 
     private void RemoveSelectedItem()
     {
         if (SelectedItem == null) return;
 
-        if (TryRemoveFromCollection(RootItems, SelectedItem))
-            SelectedItem = null;
+        TryRemoveFromCollection(RootItems, SelectedItem);
+        SelectedItem = null;
     }
 
     private static bool TryRemoveFromCollection(ObservableCollection<SpecItemViewModel> collection, SpecItemViewModel target)
