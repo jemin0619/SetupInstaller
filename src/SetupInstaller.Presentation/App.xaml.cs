@@ -46,6 +46,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<IProprietaryFileEditor, ProprietaryFileEditorAdapter>();
         services.AddSingleton<IZipArchiveService, ZipArchiveService>();
         services.AddSingleton<ISettingsRepository>(_ => new JsonSettingsRepository("settings.json"));
+        services.AddSingleton<ISpecRepository>(_ => new JsonSpecRepository("spec.json"));
 
         // Domain services
         services.AddSingleton<FileValidationService>();

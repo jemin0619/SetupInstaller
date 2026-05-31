@@ -48,6 +48,7 @@ public class MainViewModel : ViewModelBase
     private readonly BackupUseCase _backupUseCase;
     private readonly ISettingsRepository _settingsRepository;
     private readonly IFileSystemService _fileSystem;
+    private readonly ISpecRepository _specRepository;
 
     private AppSettings _settings;
     private string _nameText = string.Empty;
@@ -61,13 +62,15 @@ public class MainViewModel : ViewModelBase
         SetupUseCase setupUseCase,
         BackupUseCase backupUseCase,
         ISettingsRepository settingsRepository,
-        IFileSystemService fileSystem)
+        IFileSystemService fileSystem,
+        ISpecRepository specRepository)
     {
         _checkUseCase = checkUseCase;
         _setupUseCase = setupUseCase;
         _backupUseCase = backupUseCase;
         _settingsRepository = settingsRepository;
         _fileSystem = fileSystem;
+        _specRepository = specRepository;
 
         _settings = _settingsRepository.Load();
 
@@ -100,6 +103,7 @@ public class MainViewModel : ViewModelBase
         OpenSettingsCommand = new RelayCommand(OpenSettings, () => !_isBusy);
         CheckCommand = new RelayCommand(async () => await ExecuteCheckAsync(), () => !_isBusy);
         SetupCommand = new RelayCommand(async () => await ExecuteSetupAsync(), () => !_isBusy);
+        OpenSpecInputCommand = new RelayCommand(OpenSpecInput, () => !_isBusy);
 
         LoadComboBoxItems();
     }
@@ -139,6 +143,7 @@ public class MainViewModel : ViewModelBase
     public ICommand OpenSettingsCommand { get; }
     public ICommand CheckCommand { get; }
     public ICommand SetupCommand { get; }
+    public ICommand OpenSpecInputCommand { get; }
 
     // ── Methods ──────────────────────────────────────────────────────────────
 
@@ -221,6 +226,16 @@ public class MainViewModel : ViewModelBase
             _settingsRepository.Save(_settings);
             LoadComboBoxItems();
         }
+    }
+
+    private void OpenSpecInput()
+    {
+        var vm = new SpecInputViewModel(_specRepository);
+        var window = new Views.SpecInputWindow(vm)
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
+        window.ShowDialog();
     }
 
     private void OpenCheckStepDetail(int stepIndex, Domain.Ports.ICheckStep step, StepStatusViewModel stepVm)
