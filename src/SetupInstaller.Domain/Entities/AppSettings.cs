@@ -45,4 +45,7 @@ public class AppSettings
 
     // ComboBox mappings
     public List<ComboBoxMapping> ComboBoxMappings { get; set; } = new();
+
+    // CSV lookup
+    public string CsvLookupKey { get; set; } = "10000";
 }

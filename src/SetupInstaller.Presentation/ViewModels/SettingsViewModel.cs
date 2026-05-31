@@ -115,6 +115,13 @@ public class SettingsViewModel : ViewModelBase
         set { _settings.ComboBoxIniKey = value; OnPropertyChanged(); }
     }
 
+    // CSV lookup key
+    public string CsvLookupKey
+    {
+        get => _settings.CsvLookupKey;
+        set { _settings.CsvLookupKey = value; OnPropertyChanged(); }
+    }
+
     // Remote PCs
     public RemotePcViewModel FileARemotePc { get; } = new();
     public RemotePcViewModel FileBRemotePc { get; } = new();
