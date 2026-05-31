@@ -67,10 +67,9 @@ public class EfSpecRepository : ISpecRepository
 
     private static SpecItem ToDomain(SpecItemRecord r) => new()
     {
-        Name      = r.Name,
-        Value     = r.RawValue,
-        ValueKind = (SpecValueKind)r.ValueKind,
-        Children  = r.Children.Select(ToDomain).ToList(),
+        Name = r.Name,
+        Value = r.RawValue,
+        Children = r.Children.Select(ToDomain).ToList(),
     };
 
     // ── Domain → Record ───────────────────────────────────────────────────
@@ -79,9 +78,8 @@ public class EfSpecRepository : ISpecRepository
     {
         var record = new SpecItemRecord
         {
-            Name      = item.Name,
-            RawValue  = item.Value,
-            ValueKind = (int)item.ValueKind,
+            Name = item.Name,
+            RawValue = item.Value,
             SortOrder = sortOrder++,
         };
 

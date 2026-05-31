@@ -7,7 +7,7 @@ public class IniValidationRuleRecord
     public string Section { get; set; } = string.Empty;
     public string Key { get; set; } = string.Empty;
     public string Value { get; set; } = string.Empty;
-    public int Condition { get; set; }
+    public string Condition { get; set; } = string.Empty;
 
     public AppSettingsRecord AppSettings { get; set; } = null!;
 }

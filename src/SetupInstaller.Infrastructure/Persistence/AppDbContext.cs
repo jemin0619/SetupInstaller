@@ -41,6 +41,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<IniValidationRuleRecord>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.Property(e => e.Condition).HasMaxLength(64);
         });
 
         // ── ComboBoxMapping ────────────────────────────────────────────────

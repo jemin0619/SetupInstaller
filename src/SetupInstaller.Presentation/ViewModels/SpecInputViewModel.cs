@@ -11,18 +11,9 @@ public class SpecItemViewModel : ViewModelBase
 {
     private string _name = string.Empty;
     private string _value = string.Empty;
-    private SpecValueKind _valueKind = SpecValueKind.String;
 
     public string Name { get => _name; set => SetField(ref _name, value); }
     public string Value { get => _value; set => SetField(ref _value, value); }
-
-    public SpecValueKind ValueKind
-    {
-        get => _valueKind;
-        set => SetField(ref _valueKind, value);
-    }
-
-    public IEnumerable<SpecValueKind> ValueKinds => Enum.GetValues<SpecValueKind>();
 
     public ObservableCollection<SpecItemViewModel> Children { get; } = new();
 
@@ -30,16 +21,15 @@ public class SpecItemViewModel : ViewModelBase
 
     public SpecItemViewModel(SpecItem item)
     {
-        _name      = item.Name;
-        _value     = item.Value;
-        _valueKind = item.ValueKind;
+        _name = item.Name;
+        _value = item.Value;
         foreach (var child in item.Children)
             Children.Add(new SpecItemViewModel(child));
     }
 
     public SpecItem ToEntity()
     {
-        var item = new SpecItem { Name = Name, Value = Value, ValueKind = ValueKind };
+        var item = new SpecItem { Name = Name, Value = Value };
         foreach (var child in Children)
             item.Children.Add(child.ToEntity());
         return item;

@@ -1,32 +1,129 @@
-namespace SetupInstaller.Domain.Entities;
+using System.Globalization;
+using System.Text.Json;
 
-public enum SpecValueKind
-{
-    String = 0,
-    Integer = 1,
-    Decimal = 2,
-    Boolean = 3
-}
+namespace SetupInstaller.Domain.Entities;
 
 public class SpecItem
 {
     public string Name { get; set; } = string.Empty;
     public string Value { get; set; } = string.Empty;
-    public SpecValueKind ValueKind { get; set; } = SpecValueKind.String;
     public List<SpecItem> Children { get; set; } = new();
 
     /// <summary>
-    /// Value를 ValueKind에 따라 실제 타입으로 파싱하여 반환합니다.
-    /// 파싱에 실패하면 원본 문자열을 반환합니다.
+    /// 저장된 문자열 값을 요청 타입으로 파싱합니다.
     /// </summary>
-    public object GetTypedValue() => ValueKind switch
+    public T GetValueOrDefault<T>(T defaultValue = default!)
     {
-        SpecValueKind.Integer  => int.TryParse(Value, out var i)          ? i : Value,
-        SpecValueKind.Decimal  => decimal.TryParse(Value, System.Globalization.NumberStyles.Any,
-                                      System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : Value,
-        SpecValueKind.Boolean  => bool.TryParse(Value, out var b)         ? b : Value,
-        _                      => Value
-    };
+        return TryGetValue<T>(out var parsed) ? parsed : defaultValue;
+    }
+
+    public bool TryGetValue<T>(out T value)
+    {
+        if (TryParse(typeof(T), out var parsed))
+        {
+            value = (T)parsed!;
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
+
+    private bool TryParse(Type targetType, out object? parsed)
+    {
+        var raw = Value ?? string.Empty;
+        var nullableType = Nullable.GetUnderlyingType(targetType);
+        var actualType = nullableType ?? targetType;
+
+        if (actualType == typeof(string))
+        {
+            parsed = raw;
+            return true;
+        }
+
+        if (actualType.IsEnum)
+        {
+            if (Enum.TryParse(actualType, raw, ignoreCase: true, out var enumValue))
+            {
+                parsed = enumValue;
+                return true;
+            }
+
+            parsed = null;
+            return false;
+        }
+
+        if (actualType == typeof(bool))
+        {
+            if (bool.TryParse(raw, out var value))
+            {
+                parsed = value;
+                return true;
+            }
+
+            parsed = null;
+            return false;
+        }
+
+        if (actualType == typeof(int))
+        {
+            if (int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            {
+                parsed = value;
+                return true;
+            }
+
+            parsed = null;
+            return false;
+        }
+
+        if (actualType == typeof(long))
+        {
+            if (long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            {
+                parsed = value;
+                return true;
+            }
+
+            parsed = null;
+            return false;
+        }
+
+        if (actualType == typeof(double))
+        {
+            if (double.TryParse(raw, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var value))
+            {
+                parsed = value;
+                return true;
+            }
+
+            parsed = null;
+            return false;
+        }
+
+        if (actualType == typeof(decimal))
+        {
+            if (decimal.TryParse(raw, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var value))
+            {
+                parsed = value;
+                return true;
+            }
+
+            parsed = null;
+            return false;
+        }
+
+        try
+        {
+            parsed = JsonSerializer.Deserialize(raw, actualType);
+            return parsed is not null;
+        }
+        catch (JsonException)
+        {
+            parsed = null;
+            return false;
+        }
+    }
 }
 
 public class SpecData

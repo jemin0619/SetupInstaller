@@ -115,7 +115,7 @@ public class EfSettingsRepository : ISettingsRepository
         Section   = r.Section,
         Key       = r.Key,
         Value     = r.Value,
-        Condition = (IniRuleCondition)r.Condition,
+        Condition = ParseCondition(r.Condition),
     };
 
     private static ComboBoxMapping ToDomain(ComboBoxMappingRecord r) => new()
@@ -187,7 +187,7 @@ public class EfSettingsRepository : ISettingsRepository
         Section       = r.Section,
         Key           = r.Key,
         Value         = r.Value,
-        Condition     = (int)r.Condition,
+        Condition     = r.Condition.ToString(),
     };
 
     private static ComboBoxMappingRecord ToRecord(ComboBoxMapping m, int settingsId) => new()
@@ -205,4 +205,18 @@ public class EfSettingsRepository : ISettingsRepository
         SourceDirectory = b.SourceDirectory,
         ArchiveFileName = b.ArchiveFileName,
     };
+
+    private static IniRuleCondition ParseCondition(string rawCondition)
+    {
+        if (Enum.TryParse<IniRuleCondition>(rawCondition, ignoreCase: true, out var parsed))
+            return parsed;
+
+        if (int.TryParse(rawCondition, out var numeric)
+            && Enum.IsDefined(typeof(IniRuleCondition), numeric))
+        {
+            return (IniRuleCondition)numeric;
+        }
+
+        return IniRuleCondition.ShouldBe;
+    }
 }
