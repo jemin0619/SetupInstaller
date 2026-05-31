@@ -47,8 +47,9 @@ public partial class App : System.Windows.Application
 
         // EF Core – SQLite (installer.db는 실행 파일 옆에 생성)
         var dbPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "installer.db");
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlite($"Data Source={dbPath}"));
+        services.AddDbContext<AppDbContext>(
+            options => options.UseSqlite($"Data Source={dbPath}"),
+            ServiceLifetime.Transient);
 
         // Infrastructure adapters
         services.AddSingleton<IFileSystemService, LocalFileSystemService>();
@@ -60,9 +61,9 @@ public partial class App : System.Windows.Application
         services.AddSingleton<IProprietaryFileEditor, ProprietaryFileEditorAdapter>();
         services.AddSingleton<IZipArchiveService, ZipArchiveService>();
 
-        // EF Core 레포지토리 (Scoped – DbContext 수명과 일치)
-        services.AddScoped<ISettingsRepository, EfSettingsRepository>();
-        services.AddScoped<ISpecRepository, EfSpecRepository>();
+        // EF Core 레포지토리 (Transient – DbContext 수명과 일치)
+        services.AddTransient<ISettingsRepository, EfSettingsRepository>();
+        services.AddTransient<ISpecRepository, EfSpecRepository>();
 
         // Domain services
         services.AddSingleton<FileValidationService>();
