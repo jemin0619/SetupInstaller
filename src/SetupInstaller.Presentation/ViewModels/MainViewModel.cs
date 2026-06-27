@@ -48,6 +48,8 @@ public class MainViewModel : ViewModelBase
     private readonly BackupUseCase _backupUseCase;
     private readonly ISettingsRepository _settingsRepository;
     private readonly IFileSystemService _fileSystem;
+    private readonly ISettingsViewModelFactory _settingsViewModelFactory;
+    private readonly IStepDetailViewModelFactory _stepDetailViewModelFactory;
 
     private AppSettings _settings;
     private string _nameText = string.Empty;
@@ -61,13 +63,17 @@ public class MainViewModel : ViewModelBase
         SetupUseCase setupUseCase,
         BackupUseCase backupUseCase,
         ISettingsRepository settingsRepository,
-        IFileSystemService fileSystem)
+        IFileSystemService fileSystem,
+        ISettingsViewModelFactory settingsViewModelFactory,
+        IStepDetailViewModelFactory stepDetailViewModelFactory)
     {
         _checkUseCase = checkUseCase;
         _setupUseCase = setupUseCase;
         _backupUseCase = backupUseCase;
         _settingsRepository = settingsRepository;
         _fileSystem = fileSystem;
+        _settingsViewModelFactory = settingsViewModelFactory;
+        _stepDetailViewModelFactory = stepDetailViewModelFactory;
 
         _settings = _settingsRepository.Load();
 
@@ -213,7 +219,7 @@ public class MainViewModel : ViewModelBase
 
     private void OpenSettings()
     {
-        var vm = new SettingsViewModel(_settings);
+        var vm = _settingsViewModelFactory.Create(_settings);
         var window = new Views.SettingsWindow(vm);
         if (window.ShowDialog() == true)
         {
@@ -226,7 +232,7 @@ public class MainViewModel : ViewModelBase
     private void OpenCheckStepDetail(int stepIndex, Domain.Ports.ICheckStep step, StepStatusViewModel stepVm)
     {
         var settings = _settings;
-        var detailVm = new StepDetailViewModel(
+        var detailVm = _stepDetailViewModelFactory.Create(
             step.StepName,
             step.GetDescription(settings),
             stepVm.Status,
@@ -250,7 +256,7 @@ public class MainViewModel : ViewModelBase
     private void OpenSetupStepDetail(int stepIndex, Domain.Ports.ISetupStep step, StepStatusViewModel stepVm)
     {
         var settings = _settings;
-        var detailVm = new StepDetailViewModel(
+        var detailVm = _stepDetailViewModelFactory.Create(
             step.StepName,
             step.GetDescription(settings),
             stepVm.Status,

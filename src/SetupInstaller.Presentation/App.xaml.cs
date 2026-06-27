@@ -78,6 +78,8 @@ public partial class App : System.Windows.Application
         services.AddTransient<BackupUseCase>();
 
         // ViewModels
+        services.AddTransient<ISettingsViewModelFactory, SettingsViewModelFactory>();
+        services.AddTransient<IStepDetailViewModelFactory, StepDetailViewModelFactory>();
         services.AddTransient<MainViewModel>();
 
         // Views
