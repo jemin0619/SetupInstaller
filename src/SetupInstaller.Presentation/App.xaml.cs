@@ -10,6 +10,7 @@ using SetupInstaller.Domain.Services;
 using SetupInstaller.Infrastructure.Adapters;
 using SetupInstaller.Infrastructure.Settings;
 using SetupInstaller.Presentation.ViewModels;
+using SetupInstaller.Presentation.Services;
 
 namespace SetupInstaller.Presentation;
 
@@ -45,6 +46,8 @@ public partial class App : System.Windows.Application
         services.AddSingleton<INetworkService, NetworkServiceAdapter>();
         services.AddSingleton<IProprietaryFileEditor, ProprietaryFileEditorAdapter>();
         services.AddSingleton<IZipArchiveService, ZipArchiveService>();
+        services.AddSingleton<IMyRepository, MyRepositoryAdapter>();
+        services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<ISettingsRepository>(_ => new JsonSettingsRepository("settings.json"));
 
         // Domain services
@@ -78,6 +81,9 @@ public partial class App : System.Windows.Application
         services.AddTransient<BackupUseCase>();
 
         // ViewModels
+        services.AddTransient<ISettingsViewModelFactory, SettingsViewModelFactory>();
+        services.AddTransient<IStepDetailViewModelFactory, StepDetailViewModelFactory>();
+        services.AddTransient<IManualInputDialogViewModelFactory, ManualInputDialogViewModelFactory>();
         services.AddTransient<MainViewModel>();
 
         // Views
