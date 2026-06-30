@@ -133,7 +133,7 @@ public class MainViewModel : ViewModelBase
     }
 
     public bool IsBusy { get => _isBusy; private set => SetField(ref _isBusy, value); }
-    public bool IsSetupModeOn { get => _isSetupModeOn; set => SetField(ref _isSetupModeOn, value); }
+    public bool IsAdvancedMode { get => _isSetupModeOn; set => SetField(ref _isSetupModeOn, value); }
 
     // ── Commands ─────────────────────────────────────────────────────────────
 

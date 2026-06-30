@@ -148,7 +148,7 @@
                 </Grid.RowDefinitions>
                 <!-- Toggle switch for SetupUseCase execution mode -->
                 <ctrl:ToggleSwitchControl Grid.Row="0"
-                                          IsOn="{Binding IsSetupModeOn}"
+                                          IsOn="{Binding IsAdvancedMode}"
                                           OffLabel="Normal"
                                           OnLabel="Advanced"
                                           HorizontalAlignment="Left"
