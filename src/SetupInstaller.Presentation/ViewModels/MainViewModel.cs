@@ -55,6 +55,7 @@ public class MainViewModel : ViewModelBase
     private string? _selectedComboItem;
     private NetworkSessionViewModel? _selectedNetworkSession;
     private bool _isBusy;
+    private bool _isSetupModeOn;
 
     public MainViewModel(
         CheckUseCase checkUseCase,
@@ -132,6 +133,7 @@ public class MainViewModel : ViewModelBase
     }
 
     public bool IsBusy { get => _isBusy; private set => SetField(ref _isBusy, value); }
+    public bool IsSetupModeOn { get => _isSetupModeOn; set => SetField(ref _isSetupModeOn, value); }
 
     // ── Commands ─────────────────────────────────────────────────────────────
 
