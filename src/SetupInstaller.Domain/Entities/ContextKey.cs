@@ -10,5 +10,6 @@ public static class ContextKeys
     public static readonly ContextKey<string> CsvPath = new("CsvPath");
     public static readonly ContextKey<string> ResolvedName = new("ResolvedName");
     public static readonly ContextKey<string> ResolvedCombo = new("ResolvedCombo");
+    public static readonly ContextKey<string> SummaryText = new("SummaryText");
     public static readonly ContextKey<List<string>> Warnings = new("Warnings");
 }
