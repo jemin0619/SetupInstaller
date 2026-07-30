@@ -16,7 +16,7 @@ public class CsvNameReadStep : ICheckStep
     public string StepName => "CSV Name Read";
 
     public string GetDescription(AppSettings settings)
-        => $"Reads the CSV file at:\n{settings.FileCsvPath}\n\nFinds the record where Column A = \"10000\" and returns the corresponding name from Column B.";
+        => $"Reads the CSV file at:\n{settings.FileCsvPath}\n\nFinds the record where Column A = \"{settings.CsvLookupKey}\" and returns the corresponding name from Column B.";
 
     public CsvNameReadStep(ICsvReader csvReader, ILogger<CsvNameReadStep> logger)
     {
@@ -31,10 +31,10 @@ public class CsvNameReadStep : ICheckStep
             _logger.LogInformation("Executing {StepName}: reading '{Path}'", StepName, settings.FileCsvPath);
 
             var records = _csvReader.ReadRecords(settings.FileCsvPath).ToList();
-            var target = records.FirstOrDefault(r => r.ColumnA == "10000");
+            var target = records.FirstOrDefault(r => r.ColumnA == settings.CsvLookupKey);
 
             if (target == null)
-                return Task.FromResult(StepResult.Warning("No record with ColumnA=10000 found in CSV."));
+                return Task.FromResult(StepResult.Warning($"No record with ColumnA={settings.CsvLookupKey} found in CSV."));
 
             return Task.FromResult(StepResult.Success(
                 $"Name retrieved: '{target.ColumnB}'.",
