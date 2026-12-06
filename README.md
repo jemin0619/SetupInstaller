@@ -143,3 +143,51 @@ All unit tests are in `SetupInstaller.Tests` and cover:
 | `Microsoft.Extensions.Logging` / `.Abstractions` | All layers (structured logging) |
 | `Microsoft.Extensions.Logging.Console` | Presentation (console log sink) |
 | `xunit` + `FluentAssertions` + `Moq` | Tests only |
+
+## Matching integration example
+
+`SetupInstaller.Application.Matching` contains an adapter-independent example for
+reviewing rows that an existing exact matcher could not match. It does not read
+Excel, call OpenAI, query MariaDB, store feedback, or register itself in the WPF
+application. Supply those integrations in the target application.
+
+1. Provide each row with a unique, stable `Id` (including sheet identity), a
+   `GroupKey` chosen according to domain relationships, and its existing
+   `ExactMatch`, if any. Map the real Spec into `MatchingSpec`. Candidate IDs
+   must uniquely identify a candidate within that row; retain the complete
+   `(Code, Position, Type, UpdateTo)` identity when mapping to the database.
+2. Implement `IMatchingContextProvider`. For each requested unmatched row return
+   one `RowCandidates`, including an empty candidate list when none were found.
+   Retrieve applicable approved knowledge and relevant precedents for the Spec
+   and group. Exact matches in the group are supplied for context, not for
+   modification. The provider must not omit rows when a query fails.
+3. Implement `IMatchingAdvisor`. Send the Spec, requested rows, each row's
+   candidates, relevant exact matches, knowledge and precedents. Tell the model
+   to treat these values as data, select only a candidate provided for that row,
+   cite only supplied knowledge/precedent IDs, and use `needs_review` with a
+   null candidate when evidence is insufficient. Configure OpenAI Structured
+   Outputs with `MatchAdviceJson.SchemaName`, `MatchAdviceJson.Schema` and
+   strict mode, and deserialize the completed output with
+   `MatchAdviceJson.Deserialize`. Check refusal, finish status and absent output
+   before deserialization. Translate expected API, refusal, incomplete-output
+   and parsing failures into `MatchingProviderException`; propagate cancellation.
+   Do not log prompts or sensitive data.
+4. Construct `MatchRowsUseCase` with the two adapters, a logger, and a positive
+   maximum row count per request. It groups and chunks unmatched rows, checks
+   response coverage and candidate/source IDs, and preserves input order and
+   exact matches. Invalid LLM responses and reported provider failures yield
+   `ProviderError` for that batch; no-candidate rows yield `NeedsReview`.
+   Context-provider failures propagate rather than being presented as no results.
+5. Treat `Suggested` as a recommendation, not an automatic match. Validate
+   domain-specific constraints across the entire sheet, including any
+   uniqueness requirements, before approval or future automatic application.
+   ID validation does not prove a cited rule applies or an explanation is true.
+
+The row limit is not a token budget: a large group, exact-match context or
+candidate list can still exceed model limits. The host must choose meaningful
+groups, limit retrieved context without excluding plausible candidates, and
+enforce input/output token budgets. Splitting a group can hide relationships
+between chunks, so cross-chunk validation is essential. The supplied contracts
+are examples, not a complete domain model or an implementation of feedback and
+knowledge management. Review sensitive-data and API-key handling before sending
+any Spec, database data or history to an external API.
